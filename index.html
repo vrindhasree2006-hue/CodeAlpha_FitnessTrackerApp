@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fitness Tracker App — CodeAlpha</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <span class="badge">CodeAlpha Task 3</span>
+        <h1>Fitness Tracker</h1>
+        <p id="todayLabel" class="subtitle"></p>
+      </div>
+      <button id="editGoalsBtn" class="btn btn-secondary" type="button">Daily Goals</button>
+    </header>
+
+    <!-- Daily Summary Cards -->
+    <section class="summary-grid" aria-label="Today's fitness summary">
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Steps Today</span>
+          <span class="stat-icon">👟</span>
+        </div>
+        <div class="stat-value" id="stepsValue">0</div>
+        <div class="stat-goal" id="stepsGoalText">Goal: 10,000 steps</div>
+        <div class="progress-track">
+          <div class="progress-fill steps-fill" id="stepsBar"></div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Calories Burned</span>
+          <span class="stat-icon">🔥</span>
+        </div>
+        <div class="stat-value" id="caloriesValue">0 kcal</div>
+        <div class="stat-goal" id="caloriesGoalText">Goal: 500 kcal</div>
+        <div class="progress-track">
+          <div class="progress-fill calories-fill" id="caloriesBar"></div>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Workout Time</span>
+          <span class="stat-icon">⏱️</span>
+        </div>
+        <div class="stat-value" id="minutesValue">0 min</div>
+        <div class="stat-goal" id="minutesGoalText">Goal: 45 min</div>
+        <div class="progress-track">
+          <div class="progress-fill minutes-fill" id="minutesBar"></div>
+        </div>
+      </article>
+    </section>
+
+    <div class="main-grid">
+      <!-- Weekly Progress Chart -->
+      <section class="panel chart-panel" aria-label="Weekly progress chart">
+        <div class="panel-header">
+          <div>
+            <h2>Weekly Progress</h2>
+            <p class="panel-subtitle">Last 7 days overview</p>
+          </div>
+          <div class="metric-tabs" role="tablist" aria-label="Chart metric">
+            <button class="tab-btn active" data-metric="calories" type="button">Calories</button>
+            <button class="tab-btn" data-metric="steps" type="button">Steps</button>
+            <button class="tab-btn" data-metric="minutes" type="button">Minutes</button>
+          </div>
+        </div>
+        <div id="weeklyChart" class="bar-chart" aria-live="polite"></div>
+      </section>
+
+      <!-- Log Activity Form -->
+      <section class="panel form-panel" aria-label="Log fitness activity">
+        <div class="panel-header">
+          <div>
+            <h2>Log Activity</h2>
+            <p class="panel-subtitle">Add your workout, steps, or calories</p>
+          </div>
+        </div>
+        <form id="activityForm" class="activity-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="exerciseType">Exercise Type</label>
+              <select id="exerciseType" required>
+                <option value="Running">Running</option>
+                <option value="Walking">Walking</option>
+                <option value="Cycling">Cycling</option>
+                <option value="Strength Training">Strength Training</option>
+                <option value="Yoga">Yoga</option>
+                <option value="HIIT">HIIT</option>
+                <option value="Swimming">Swimming</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="activityDate">Date</label>
+              <input id="activityDate" type="date" required />
+            </div>
+          </div>
+
+          <div class="form-row three-col">
+            <div class="form-group">
+              <label for="durationInput">Duration (min)</label>
+              <input id="durationInput" type="number" min="1" max="600" placeholder="30" required />
+            </div>
+            <div class="form-group">
+              <label for="caloriesInput">Calories (kcal)</label>
+              <input id="caloriesInput" type="number" min="0" max="5000" placeholder="220" required />
+            </div>
+            <div class="form-group">
+              <label for="stepsInput">Steps</label>
+              <input id="stepsInput" type="number" min="0" max="100000" placeholder="3500" />
+            </div>
+          </div>
+
+          <button class="btn btn-primary full-width" type="submit">+ Add Fitness Log</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- Activity Log History -->
+    <section class="panel" aria-label="Recent fitness activities">
+      <div class="panel-header">
+        <div>
+          <h2>Recent Activities</h2>
+          <p class="panel-subtitle" id="historyCount">0 entries logged</p>
+        </div>
+        <button id="resetDemoBtn" class="btn btn-ghost" type="button">Reset Sample Data</button>
+      </div>
+      <ul id="activityList" class="activity-list"></ul>
+      <div id="emptyHistory" class="empty-history hidden">
+        No fitness activities logged yet. Add your first activity above!
+      </div>
+    </section>
+  </div>
+
+  <!-- Daily Goals Modal -->
+  <div id="goalsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="goalsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="goalsModalTitle">Edit Daily Goals</h2>
+        <button id="closeGoalsBtn" class="icon-btn" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <form id="goalsForm">
+        <div class="form-group">
+          <label for="goalStepsInput">Daily Steps Goal</label>
+          <input id="goalStepsInput" type="number" min="500" max="100000" required />
+        </div>
+        <div class="form-group">
+          <label for="goalCaloriesInput">Daily Calories Goal (kcal)</label>
+          <input id="goalCaloriesInput" type="number" min="50" max="10000" required />
+        </div>
+        <div class="form-group">
+          <label for="goalMinutesInput">Daily Workout Time Goal (min)</label>
+          <input id="goalMinutesInput" type="number" min="5" max="600" required />
+        </div>
+        <div class="modal-actions">
+          <button id="cancelGoalsBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Goals</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
